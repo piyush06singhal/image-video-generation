@@ -33,6 +33,7 @@ from pathlib import Path
 import tempfile
 import time
 from typing import Any, AsyncIterator, Dict, Optional, Tuple
+import uuid
 
 import httpx
 
@@ -489,13 +490,15 @@ class MagicHourProvider(ImageToVideoProvider):
         # counting, MAGIC_HOUR_MAX_RETRIES=1 plus a rejected pinned resolution
         # would log the downgrade and then raise without ever retrying.
         attempts_used = 0
+        # A timeout or 5xx can happen after Magic Hour accepted the render.
+        idempotency_key = str(uuid.uuid4())
 
         while attempts_used < self.max_retries:
             resp: Optional[httpx.Response] = None
             try:
                 resp = await client.post(
                     f"{self.api_url}/image-to-video",
-                    headers=self._auth_headers(),
+                    headers={**self._auth_headers(), "Idempotency-Key": idempotency_key},
                     json=payload,
                 )
             except httpx.HTTPError as exc:
@@ -528,6 +531,7 @@ class MagicHourProvider(ImageToVideoProvider):
                         f"[magic_hour] {detail.strip()[:160]} — retrying without a pinned resolution."
                     )
                     payload.pop("resolution", None)
+                    idempotency_key = str(uuid.uuid4())
                     downgraded = True
                     used_resolution = None
                     continue
