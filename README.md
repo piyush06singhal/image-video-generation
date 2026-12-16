@@ -133,7 +133,7 @@ Everything is environment-driven. The templates are the authoritative reference:
 | :--- | :--- |
 | `GEMINI_API_KEY` | Required. Vision model used for scene understanding. |
 | `VIDEO_PROVIDER` | One of `auto`, `json2video`, `magic_hour`, `gemini_veo`, `kenburns`. |
-| `MAGIC_HOUR_API_KEY` | Generative motion, no public URL required. |
+| `MAGIC_HOUR_API_KEY` | For `VIDEO_PROVIDER=magic_hour`, create a key in [Magic Hour API Keys](https://magichour.ai/developer?tab=api-keys) and save it in `backend/.env`. Each generated clip uses credits. No public image URL is required. |
 | `JSON2VIDEO_API_KEY` + `PUBLIC_BASE_URL` | Cloud render over the real photographs. |
 | `API_ACCESS_KEY` | Shared secret guarding `/api`; must equal `NEXT_PUBLIC_API_KEY`. |
 | `MAX_IMAGE_SIZE_BYTES` / `MAX_IMAGE_PIXELS` | Upload byte cap and decompression-bomb cap. |
